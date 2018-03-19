@@ -118,7 +118,7 @@ private boolean init(String data, JSONObject result, HybridView webView) {
 
 - openLink
 
-当打开新闻详情时，会发起openLink事件，同时携带url参数。该事件不关心返回结果。
+当打开新的页面时，会发起openLink事件，同时携带url参数，该事件不关心返回结果。对于打开新的页面，这里页面分为两种类型，一种是广告，一种是新闻详情，这里在返回的字段中，通过`type`字段进行标示，分别为`ad`和`content`。
 
 ```
 private boolean openLink(Context context, String data, JSONObject result) {
