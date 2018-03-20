@@ -14,7 +14,7 @@ SDK通过Web方式接入网易有料内容，并使用jsbridge使native能够完
 
      网易有料NewsFeedsHybridSDK 可通过手动下载，并添加到项目中集成使用。
 
-     1. 将下载得到的NewsFeedsUISDK.framework和NFHybridBundle.bundle手动导入到工程中。
+     1. 将下载得到的NewsFeedsHybridSDK.framework和NFHybridBundle.bundle手动导入到工程中。
      2. 添加系统依赖库
         * WebKit
      3. 在 Build Settings -> Other Linker Flags 里，添加选项 -ObjC。
