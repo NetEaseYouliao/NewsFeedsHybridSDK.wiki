@@ -42,14 +42,14 @@ compile 'com.netease.youliao:newsfeeds-hybrid:x.x'
 - 接入代码
 
 ```
-NNFHybridSDK.init(new UserCustomCallBack());
+NNFHybridSDK.init(new UserCustomCallBack(iwxapi), BuildConfig.appKey, BuildConfig.secretKey, null);
 HybridFeedsFragment hybridfeedsFragment = NNFHybridSDK.createHybridFeedsFragment();
 getSupportFragmentManager().beginTransaction()
                 .add(R.id.content, hybridfeedsFragment, "FeedsFragment")
                 .commit();
 ```
 
-您需要在SDK的初始化接口，实现CustomCallback接口，处理相应的web回调。通过createHybridFeedsFragment接口，可以创建出Hybrid Fragment，然后可以将其嵌入到您的页面之中，用来使用。
+您需要在SDK的初始化接口，实现CustomCallback接口，处理相应的web回调。同时需要传入APPKey，SecretKey，UniqueID，APPKey，SecretKey必须传入，UniqueId如果不传入，则会默认生成。通过`createHybridFeedsFragment`接口，可以创建出Hybrid Fragment，然后可以将其嵌入到您的页面之中，用来使用。
 
 #### 4. SDK接口参数说明
 
@@ -121,15 +121,47 @@ private boolean init(String data, JSONObject result, HybridView webView) {
 当打开新的页面时，会发起openLink事件，同时携带url参数，该事件不关心返回结果。对于打开新的页面，这里页面分为两种类型，一种是广告，一种是新闻详情，这里在返回的字段中，通过`type`字段进行标示，分别为`ad`和`content`。
 
 ```
-private boolean openLink(Context context, String data, JSONObject result) {
+private boolean openLink(Context context, String data) {
     try {
         JSONObject jsonObject = new JSONObject(data);
-        String url = jsonObject.getString("url");
-        DetailActivity.start(context, url);
-        return true;
+        HybridNewsInfo newsInfo = parseJson(context, jsonObject);
+        DetailActivity.start(context, newsInfo);
     } catch (JSONException e) {
-        return false;
+
     }
+    return true;
+}
+
+private HybridNewsInfo parseJson(Context context, JSONObject data) {
+    HybridNewsInfo hybridNewsInfo = new HybridNewsInfo();
+    try {
+        JSONObject jsonObject = data.getJSONObject("search");
+        if (jsonObject.has("url")) {
+            hybridNewsInfo.url = jsonObject.getString("url");
+        } else {
+            hybridNewsInfo.ak = BuildConfig.appKey;
+            hybridNewsInfo.dt = jsonObject.getString("dt");
+            hybridNewsInfo.id = jsonObject.getString("id");
+            hybridNewsInfo.info = jsonObject.getString("info");
+            hybridNewsInfo.it = jsonObject.getString("it");
+            hybridNewsInfo.p = jsonObject.getString("p");
+            hybridNewsInfo.rid = jsonObject.getString("rid");
+            hybridNewsInfo.sk = BuildConfig.secretKey;
+            hybridNewsInfo.st = jsonObject.getString("st");
+            if (NNFHybridSDK.getUnidId() == null) {
+                hybridNewsInfo.unid = DeviceInfo.getUniqueID(context);
+            } else {
+                hybridNewsInfo.unid = NNFHybridSDK.getUnidId();
+            }
+            if (jsonObject.has("ctag")) {
+                hybridNewsInfo.ctag = jsonObject.getString("ctag");
+            }
+        }
+
+    } catch (JSONException e) {
+        e.printStackTrace();
+    }
+    return hybridNewsInfo;
 }
 ```
 
@@ -162,5 +194,3 @@ private boolean share(Context context, String data, JSONObject result) {
 
 
 ```
-
-
